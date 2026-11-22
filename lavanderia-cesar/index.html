@@ -49,6 +49,9 @@ h1 { font-size: clamp(2.65rem, 7vw, 4.5rem); margin-bottom: 10px; }
 .total { margin-bottom: 7px; }
 .summary p, .room-checkout p { color: var(--muted); font-size: .85rem; }
 .summary p { margin-top: 10px; }
+.pay[hidden] { display: none; }
+.summary li { flex-wrap: wrap; }
+.summary li .pay { width: 100%; margin-top: 4px; }
 .pay { display: block; padding: 11px 14px; background: var(--green); color: white; font-weight: 700; text-align: center; text-decoration: none; border-radius: 7px; }
 .pay[aria-disabled=true] { background: #eae6dc; color: #605b50; cursor: default; }
 a:focus-visible, button:focus-visible, .rate-card:has(input:focus-visible) { outline: 3px solid #397a61; outline-offset: 2px; }
@@ -119,7 +122,7 @@ a:focus-visible, button:focus-visible, .rate-card:has(input:focus-visible) { out
 <button type="button" data-size="Pequeña" aria-pressed="false">Pequeña</button><button type="button" data-size="Mediana" aria-pressed="false">Mediana</button><button type="button" data-size="Grande" aria-pressed="false">Grande</button>
 </div></div></article>
 </section>
-<aside class="summary" aria-labelledby="order"><h2 id="order">Tu selección</h2><ul id="selection" aria-live="polite"></ul><div class="total"><span>Total del pedido</span><strong id="total">$0 COP</strong></div><a class="pay" id="pay" aria-disabled="true" aria-describedby="payment-note">Pagar con Wompi</a><p id="payment-note">Selecciona una carga para ver cuánto debes ingresar en Wompi. El pago no activa las máquinas automáticamente.</p></aside>
+<aside class="summary" aria-labelledby="order"><h2 id="order">Tu selección</h2><ul id="selection" aria-live="polite"></ul><div class="total"><span>Total del pedido</span><strong id="total">$0 COP</strong></div><a class="pay" id="pay" aria-disabled="true" aria-describedby="payment-note">Pagar con Wompi</a><p id="payment-note">Selecciona una carga. Wompi mostrará el precio fijo de esa máquina.</p></aside>
 </div>
 <p class="laundry-hint">Pulsa una carga seleccionada para quitarla del pedido.</p>
 <section class="rooms" id="habitaciones" aria-labelledby="rooms-title">
@@ -176,6 +179,10 @@ a:focus-visible, button:focus-visible, .rate-card:has(input:focus-visible) { out
 </main>
 <script>
 const checkout = "https://checkout.wompi.co/l/VPOS_xVB9TP";
+const laundryLinks = {
+  Lavadora: { "Pequeña": "s0anTt", Mediana: "oEaotT", Grande: "B54JjG" },
+  Secadora: { "Pequeña": "mRmdSY", Mediana: "eIR4EI", Grande: "tQiBjN" }
+};
 const prices = { Pequeña: 5000, Mediana: 7000, Grande: 10000 };
 const number = new Intl.NumberFormat("es-CO", { useGrouping: "always" });
 const formatPrice = amount => "$" + number.format(amount) + " COP";
@@ -192,9 +199,9 @@ function renderSelection() {
     if (!selected) return [];
     const size = selected.dataset.size;
     const machine = group.closest(".card").querySelector("h2").textContent;
-    return [{ label: machine + " · " + size, price: prices[size] }];
+    return [{ label: machine + " · " + size, price: prices[size], href: "https://checkout.wompi.co/l/" + laundryLinks[machine][size] }];
   });
-  summary.replaceChildren(...(selections.length ? selections : [{ label: "Todavía no has elegido una carga." }]).map(({ label, price }) => {
+  summary.replaceChildren(...(selections.length ? selections : [{ label: "Todavía no has elegido una carga." }]).map(({ label, price, href }) => {
     const item = document.createElement("li");
     const description = document.createElement("span");
     description.textContent = label;
@@ -203,15 +210,25 @@ function renderSelection() {
       const amount = document.createElement("strong");
       amount.textContent = formatPrice(price);
       item.append(amount);
+      if (selections.length > 1) {
+        const payment = document.createElement("a");
+        payment.className = "pay";
+        payment.href = href;
+        payment.textContent = "Pagar " + label + " · " + formatPrice(price);
+        item.append(payment);
+      }
     }
     return item;
   }));
   total.textContent = formatPrice(selections.reduce((sum, item) => sum + item.price, 0));
-  paymentNote.textContent = selections.length
-    ? "Ingresa " + total.textContent + " en Wompi. El pago no activa las máquinas automáticamente."
-    : initialPaymentNote;
-  pay.setAttribute("aria-disabled", String(!selections.length));
-  if (selections.length) pay.href = checkout;
+  paymentNote.textContent = selections.length > 1
+    ? "Realiza un pago separado para cada máquina usando los botones de arriba. Cada enlace tiene su precio fijo."
+    : selections.length
+      ? "Wompi cobrará " + total.textContent + " por " + selections[0].label + ". El monto ya está fijado."
+      : initialPaymentNote;
+  pay.hidden = selections.length > 1;
+  pay.setAttribute("aria-disabled", String(selections.length !== 1));
+  if (selections.length === 1) pay.href = selections[0].href;
   else pay.removeAttribute("href");
 }
 
