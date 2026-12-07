@@ -7,9 +7,9 @@ Selected work by **Miguel Ángel Guarín Nieto**, software developer and technic
 | Project | What I built | Status and source |
 | --- | --- | --- |
 | **Smart Pool Automation** | Retrofitted a pool for remote control, integrating automated valves, sensors, and Shelly devices. The project included an API, a web dashboard, and mobile controls. | Installed system. The control code is not included in this repository. |
-| **Cooliving Av. Colón** | Built service selection, fixed-price Wompi checkout links, and a separate payment-reporting flow for a laundry and lodging business. | [Web source](./cooliving-av-colon/) · [Fixed-price checkout implementation](./lavanderia-cesar/index.html) |
-| **MIGBoutique** | Built a storefront with product listings, a shopping cart, and favorites saved in the browser. | [Storefront source](./migboutique/) |
-| **SolarTech website** | Built a responsive company website with service and project pages, contact flows, and search metadata. | [Website source](./index.html) |
+| **Cooliving Av. Colón** | Built service selection, fixed-price Wompi checkout links, and a separate payment-reporting flow for a laundry and lodging business. | [Live site](https://solartechsolutions.github.io/cooliving-av-colon/) · [Web source](./cooliving-av-colon/) · [Fixed-price checkout implementation](./lavanderia-cesar/index.html) |
+| **MIGBoutique** | Built a storefront with product listings, a shopping cart, and favorites saved in the browser. | [Live storefront](https://solartechsolutions.github.io/migboutique/) · [Source](./migboutique/) |
+| **SolarTech website** | Built a responsive company website with service and project sections, contact flows, and search metadata. | [Live site](https://solartechsolutions.github.io/) · [Source](./index.html) |
 
 ### In development: laundry machine activation
 
